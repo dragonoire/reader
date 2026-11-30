@@ -183,8 +183,8 @@ h2 { font-family: var(--f-display); font-size: 18px; margin: 0; text-wrap: balan
 .tbl th, .tbl td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl tr:last-child td { border-bottom: 0; }
 .tbl td:first-child { white-space: nowrap; font-weight: 700; color: var(--cinnabar); }
-.tbl td:nth-child(2) { min-width: 7em; font-weight: 500; }
-.tbl td:nth-child(3) { min-width: 12em; color: var(--muted); }
+.tbl td:nth-child(2) { min-width: 5em; font-weight: 500; }
+.tbl td:nth-child(3) { min-width: 9em; color: var(--muted); }
 .markable { cursor: pointer; transition: background .15s, box-shadow .15s; user-select: none; }
 .pair.markable:hover { box-shadow: inset 0 0 0 1px var(--line); }
 .pair.on { background: var(--gold-bg); box-shadow: inset 4px 0 0 var(--cinnabar); font-weight: 700; }
@@ -192,6 +192,8 @@ h2 { font-family: var(--f-display); font-size: 18px; margin: 0; text-wrap: balan
 .tbl tr.on td { background: var(--gold-bg); }
 .tbl tr.on td:first-child { box-shadow: inset 4px 0 0 var(--cinnabar); }
 .tbl tr.on td:nth-child(3) { color: var(--ink); }
+.focus { font-size: 11.5px; font-weight: 700; color: var(--cinnabar); border: 1px solid var(--cinnabar); border-radius: 4px; padding: 0 5px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
+.focus-next { margin-top: 4px; font-size: 14px; color: var(--cinnabar); }
 .guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
 
 /* 表单 / 弹窗 */
@@ -396,7 +398,33 @@ const LINEUP_GUIDE = {
     '| 宝物助战 | 九州神鼎+诸葛连弩+太平要术 | 九州神鼎必定暴击特性与防御穿透，诸葛连弩大幅增伤，太平要术提供全队回血并增加暴击率 |',
   ].join('\n'),
 };
-const SEED_VERSION = 4;
+const F2P_GUIDE = {
+  title: '白嫖玩家养成路线', tags: '白嫖, 养成, 存材料',
+  content: [
+    '# 只养这些',
+    '| 类别 | 主养 | 备选 |',
+    '| 武将 | 赵云 | 华佗、郭嘉 |',
+    '| 宝物 | 八卦镜 | — |',
+    '| 神兽 | 鲲、玄武 | 麒麟（替鲲） |',
+    '| 兵法 | 龙战于野 | 山崩地裂 |',
+    '| 英杰 | 项羽 | 张良 |',
+    '| 名驹 | 云霓 | 凌波 |',
+    '',
+    '# 需存材料',
+    '| 材料 | 数量 | 说明 |',
+    '| 寻宝罗盘 | 260个 | 天灯活动拿SP法宝 |',
+    '| 万兽铃 | 260个 | 投壶神兽活动 |',
+    '| 兵法简 | 260个 | 兵法阵牌活动 |',
+    '| 聚贤帖 | 260个 | SP英杰活动 |',
+    '| 寻驹令 | 400个 | 玲珑宝阁拿SP名驹 |',
+    '| 黄金锤 | 350个 | 活动到了不够350，用点将令补分 |',
+    '| 点将令 | 越多越好 | 一直存，等返利来白嫖200武将箱子 |',
+    '| 寻宝司南 | 越多越好 | 无脑存，等活动一鸣惊人 |',
+    '| 跑船加速券 | 越多越好 | 无脑存，等活动一鸣惊人 |',
+  ].join('\n'),
+};
+const DEFAULT_FOCUS = '赵云, 华佗, 郭嘉, 八卦镜, 鲲, 麒麟, 玄武, 龙战于野, 山崩地裂, 项羽, 张良, 云霓, 凌波, -怒焰麒麟';
+const SEED_VERSION = 5;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
@@ -407,7 +435,8 @@ function sampleGame() {
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }],
+    focus: DEFAULT_FOCUS,
   };
 }
 
@@ -429,11 +458,18 @@ if (!state.games?.length) { const g = sampleGame(); state = { version: 1, curren
 state.games.forEach(g => { if (g.name === '三国青杉') g.name = '掌上谈兵'; });
 // 升级内置活动时间线：替换旧版内置活动，保留用户自己添加或修改过的
 if ((state.seedVersion || 1) < SEED_VERSION) {
+  const v = state.seedVersion || 1;
   const g = state.games.find(x => x.name === '掌上谈兵') || state.games[0];
+  if (v < 4) {
   g.activities = g.activities.filter(a => !(a.seed || OLD_SEED_KEYS.has(`${a.start}|${a.name}|${a.reward}`)));
   const has = new Set(g.activities.map(a => `${a.start}|${a.reward}`));
   TIMELINE.forEach(([s, e, name, reward, note]) => { if (!has.has(`${s}|${reward}`)) g.activities.push({ id: uid(), seed: true, mode: 'day', start: s, end: e, name, reward, note }); });
   if (!g.guides.some(x => x.title === LINEUP_GUIDE.title)) g.guides.push({ id: uid(), ...LINEUP_GUIDE, updated: localToday() });
+  }
+  if (v < 5) {
+    if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
+    if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
+  }
   state.seedVersion = SEED_VERSION;
 }
 const game = () => state.games.find(g => g.id === state.currentGameId) || state.games[0];
@@ -463,6 +499,13 @@ function rewardHtml(r) {
   const m = /^SP\s*/i.exec(r);
   return m ? `<span class="sp">SP</span><span class="reward-text">${esc(r.slice(m[0].length))}</span>` : `<span class="reward-text">${esc(r)}</span>`;
 }
+function focusWords(g = game()) { return String(g.focus || '').split(/[,，、\s]+/).map(w => w.trim()).filter(Boolean); }
+function focusHit(a, g = game()) {
+  const text = `${a.name} ${a.reward}`;
+  const words = focusWords(g);
+  if (words.some(w => w.startsWith('-') && w.length > 1 && text.includes(w.slice(1)))) return '';
+  return words.find(w => !w.startsWith('-') && text.includes(w)) || '';
+}
 function evCard(a, today = localToday()) {
   const g = game();
   const [s, e] = range(a);
@@ -481,7 +524,7 @@ function evCard(a, today = localToday()) {
   const dayLabel = a.mode === 'day' ? `第${a.start}${a.end && a.end !== a.start ? '–' + a.end : ''}天` : `开服第${dayOf(s, g)}–${dayOf(e, g)}天`;
   return `<article class="ev ${st}" style="--h:${hueOf(a.name)}">
     <span class="stripe"></span>
-    <div class="name">${esc(a.name)}</div>
+    <div class="name">${esc(a.name)}${focusHit(a) ? ' <span class="focus" title="在你的重点养成列表里">★ 要养</span>' : ''}</div>
     <div>${pill}</div>
     <div class="meta"><span>${md(s)} ${weekday(s)} → ${md(e)} ${weekday(e)}</span><span>${dayLabel}</span>
       <button type="button" class="icon-btn" data-edit="${a.id}" style="margin-left:auto;padding:0 6px">编辑</button></div>
@@ -522,6 +565,7 @@ function renderToday() {
   const active = acts.filter(a => statusOf(a, t) === 'active');
   const soon = acts.filter(a => statusOf(a, t) === 'soon').slice(0, 4);
   const next = soon[0];
+  const nextFocus = acts.find(a => statusOf(a, t) === 'soon' && focusHit(a));
   const n = dayOf(t);
   main.innerHTML = `
     ${sampleNotice()}
@@ -530,6 +574,7 @@ function renderToday() {
       <div class="info">
         <div class="eyebrow">今天 · ${mdCn(t)} ${weekday(t)}</div>
         <div>${active.length ? `正在进行 <b>${active.length}</b> 个活动` : '今天没有记录的活动'}${next ? `，下一个「${esc(next.name)}」${diffDays(t, range(next)[0])}天后开始` : ''}</div>
+        ${nextFocus ? `<div class="focus-next">★ 下一个要养：<b>${esc(nextFocus.reward || nextFocus.name)}</b>，${diffDays(t, range(nextFocus)[0])}天后（开服第${dayOf(range(nextFocus)[0])}天）</div>` : ''}
       </div>
     </section>
     <section class="list">
@@ -558,7 +603,7 @@ function renderCalendar() {
     const cls = ['cell', d.slice(0, 7) !== calMonth && 'out', d === t && 'today', d === calSel && 'sel'].filter(Boolean).join(' ');
     cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${mdCn(d)}，${on.length}个活动">
       <span class="d">${Number(d.slice(8))}${dn > 0 ? `<small>${dn}</small>` : ''}</span>
-      ${on.slice(0, 3).map(x => `<span class="bar" style="--h:${hueOf(x.a.name)}">${esc(x.a.name.replace(/^第\s*\d+\s*[次轮期届]/, ''))}</span>`).join('')}
+      ${on.slice(0, 3).map(x => `<span class="bar" style="--h:${hueOf(x.a.name)}">${focusHit(x.a) ? '★' : ''}${esc(x.a.name.replace(/^第\s*\d+\s*[次轮期届]/, ''))}</span>`).join('')}
       ${on.length > 3 ? `<span class="sub" style="font-size:10px">+${on.length - 3}</span>` : ''}
     </button>`;
   }
@@ -584,10 +629,10 @@ function renderCalendar() {
 function renderEvents() {
   const t = localToday();
   const all = sorted(game().activities);
-  const counts = { all: all.length, active: 0, soon: 0, ended: 0 };
-  all.forEach(a => counts[statusOf(a, t)]++);
-  const list = evFilter === 'all' ? all : all.filter(a => statusOf(a, t) === evFilter);
-  const seg = [['all', '全部'], ['active', '进行中'], ['soon', '未开始'], ['ended', '已结束']]
+  const counts = { all: all.length, active: 0, soon: 0, ended: 0, focus: 0 };
+  all.forEach(a => { counts[statusOf(a, t)]++; if (focusHit(a) && statusOf(a, t) !== 'ended') counts.focus++; });
+  const list = evFilter === 'all' ? all : evFilter === 'focus' ? all.filter(a => focusHit(a) && statusOf(a, t) !== 'ended') : all.filter(a => statusOf(a, t) === evFilter);
+  const seg = [['all', '全部'], ['focus', '★要养'], ['active', '进行中'], ['soon', '未开始'], ['ended', '已结束']]
     .map(([k, l]) => `<button type="button" data-filter="${k}" aria-pressed="${evFilter === k}">${l} ${counts[k]}</button>`).join('');
   main.innerHTML = `
     ${sampleNotice()}
@@ -662,6 +707,8 @@ function renderData() {
       </div>
       <div class="field"><label for="gToday">或者：今天是开服第几天？</label><input id="gToday" type="number" min="1" inputmode="numeric" placeholder="例如 400" value="${dayOf(localToday()) > 0 ? dayOf(localToday()) : ''}"></div>
       <div class="hint">改开服日期后，所有按「开服天数」记录的活动会自动换算成实际日期。</div>
+      <div class="field"><label for="gFocus">重点养成（用逗号分隔）</label><input id="gFocus" value="${esc(g.focus || '')}" placeholder="例如：赵云, 八卦镜, 鲲"></div>
+      <div class="hint">活动名称或奖励里包含这些词的，会标上「★ 要养」，在「活动」页可以只看这些。词前面加 <code class="k">-</code> 表示排除，比如 <code class="k">-怒焰麒麟</code> 不让名驹怒焰麒麟被神兽麒麟误标。</div>
       <div class="btn-row"><button type="button" class="btn primary" data-act="saveGame">保存</button>
         ${state.games.length > 1 ? '<button type="button" class="btn danger" data-act="delGame">删除这个游戏</button>' : ''}</div>
     </section>
@@ -939,6 +986,7 @@ document.addEventListener('click', e => {
     const od = document.getElementById('gOpen').value;
     const n = parseInt(document.getElementById('gToday').value, 10);
     if (name) g.name = name;
+    g.focus = document.getElementById('gFocus').value.trim();
     if (n > 0 && n !== dayOf(localToday())) g.openDate = addDays(localToday(), -(n - 1));
     else if (isDate(od)) g.openDate = od;
     delete g.sampleDate; save(); render(); toast('已保存');
