@@ -457,7 +457,17 @@ const TEAM_GUIDE = {
     '| 小赵云 | |',
   ].join('\n'),
 };
-const SEED_VERSION = 7;
+const GEAR_GUIDE = {
+  title: '宝物与神兽佩戴', tags: '宝物, 神兽, 加血',
+  content: [
+    '# 主要目的：加血',
+    '| 类别 | 佩戴 | 说明 |',
+    '| 宝物 | 七星灯 | 必须带一个，加血 |',
+    '| 神兽 | 鲲、麒麟、玄武 | |',
+    '| 神兽备选 | 青龙 或 山海吼 | 玄武等级不高就换 |',
+  ].join('\n'),
+};
+const SEED_VERSION = 8;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
@@ -468,7 +478,7 @@ function sampleGame() {
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }],
     focus: DEFAULT_FOCUS,
   };
 }
@@ -503,6 +513,7 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
     if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
     if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
   }
+  if (v < 8 && !g.guides.some(x => x.title === GEAR_GUIDE.title)) g.guides.push({ id: uid(), ...GEAR_GUIDE, updated: localToday() });
   if (v < 7 && !g.guides.some(x => x.title === TEAM_GUIDE.title)) g.guides.push({ id: uid(), ...TEAM_GUIDE, updated: localToday() });
   if (v < 6 && !g.guides.some(x => x.title === PANEL_GUIDE.title)) g.guides.push({ id: uid(), ...PANEL_GUIDE, updated: localToday() });
   state.seedVersion = SEED_VERSION;
