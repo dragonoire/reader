@@ -424,7 +424,18 @@ const F2P_GUIDE = {
   ].join('\n'),
 };
 const DEFAULT_FOCUS = '赵云, 华佗, 郭嘉, 八卦镜, 鲲, 麒麟, 玄武, 龙战于野, 山崩地裂, 项羽, 张良, 云霓, 凌波, -怒焰麒麟';
-const SEED_VERSION = 5;
+const PANEL_GUIDE = {
+  title: '面板提升', tags: '面板, 养成, 存材料',
+  content: [
+    '# 星级不代表战力，面板才是',
+    '| 步骤 | 做法 | 注意 |',
+    '| 1 战马 | 战马活动马上来，留400个牌子，多的全吃掉，提升战马等级跟列传 | 留够400个 |',
+    '| 2 阵营武将 | 4个阵营150了，180的将全拉绝世5 | 注意回退令 |',
+    '| 3 吃等级 | 宝物、英杰、神兽、专武的材料直接吃等级，加面板 | 星级不代表战力，面板才是 |',
+    '| 4 只留260 | 英杰、兵法、神兽、宝物材料只留260个，多余的吃掉 | 260个够下次SP活动 |',
+  ].join('\n'),
+};
+const SEED_VERSION = 6;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
@@ -435,7 +446,7 @@ function sampleGame() {
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }],
     focus: DEFAULT_FOCUS,
   };
 }
@@ -470,6 +481,7 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
     if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
     if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
   }
+  if (v < 6 && !g.guides.some(x => x.title === PANEL_GUIDE.title)) g.guides.push({ id: uid(), ...PANEL_GUIDE, updated: localToday() });
   state.seedVersion = SEED_VERSION;
 }
 const game = () => state.games.find(g => g.id === state.currentGameId) || state.games[0];
