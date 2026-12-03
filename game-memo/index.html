@@ -194,6 +194,8 @@ h2 { font-family: var(--f-display); font-size: 18px; margin: 0; text-wrap: balan
 .tbl tr.on td:nth-child(3) { color: var(--ink); }
 .focus { font-size: 11.5px; font-weight: 700; color: var(--cinnabar); border: 1px solid var(--cinnabar); border-radius: 4px; padding: 0 5px; margin-left: 4px; white-space: nowrap; vertical-align: 1px; }
 .focus-next { margin-top: 4px; font-size: 14px; color: var(--cinnabar); }
+.field .wd-chk input { width: auto; margin: 0; }
+.wd-chk { white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
 .guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
 
 /* 表单 / 弹窗 */
@@ -467,18 +469,27 @@ const GEAR_GUIDE = {
     '| 神兽备选 | 青龙 或 山海吼 | 玄武等级不高就换 |',
   ].join('\n'),
 };
-const SEED_VERSION = 8;
+const FADONG_GUIDE = {
+  title: '诸侯伐董玩法解析', tags: '诸侯伐董, 军团, 周末',
+  content: "# 开放时间\n每周六、日 10:00–21:00。\n每月最后一周的周日为月赛：奖励比平时周赛高，但地图更小、军团密度更高，竞争更激烈。\n\n# 积分规则\n| 排行 | 怎么算 | 注意 |\n| 军团积分 | 按当天活动结束时军团占领的城池算，城池等级越高积分越高 | 结算前城池易主不影响。20:00开放攻打大本营，大本营被攻破则军团积分清零出局，个人积分保留 |\n| 个人威望 | 每次攻打城池守军或玩家都得威望，按当天累计排行 | 打玩家的威望高于打城池，是主要来源 |\n| 奖励 | 核心阵法箱碎片、唤阵旗、元宝 | 军团排名靠前、个人进前30，每天能拿3–4千元宝和其他奖励 |\n\n# 城池产出\n军团占领城池后，按城池等级每小时产出战利物资，等级越高产出越高。\n物资在活动商店兑换：前期换各种阵法碎片，后期换各种神器碎片，大幅提升战力三维。\n所以尽量在活动时间内长时间占领更多城池、高等级城池。\n\n# 兵力\n| 项目 | 数值 | 说明 |\n| 兵营产兵 | 每分钟200，每小时12000 | 大本营兵营布阵4个队伍，开局自动补满；到上限不再增加，注意别溢出浪费 |\n| 打城池耐久 | 每次固定消耗300兵力 | 与战力无关 |\n| 城池耐久 | 1级100点，每升1级+100 | 最高4级长安400点 |\n| 玩家对战 | 败方兵力清0 | 胜方按双方战损扣兵力；连胜受连胜规则影响 |\n| 征兵令 | 每个+2000兵力 | 来源：商店礼包、军团计谋等级；每期（周六+周日）消耗10/20/40个可领阶梯奖励 |\n\n偷塔：1级城池100点耐久，3个满兵力队伍加1个主队补刀，一个人就能偷偷拿下。\n英雄阵亡不会在兵力上明显显示，但会大幅影响战力。点自己队伍头像看有没有英雄阵亡，有就马上去兵营召回，补兵复活。\n中小氪、白嫖：每期用军团计谋等级送的征兵令就够，按存货每期拿10或20个的消耗奖励。合理安排兵力、不送人头，完全够用。\n\n# 别千里送人头\n| 设置 | 怎么做 | 原因 |\n| 取消自动防守 | 进活动第一时间点大本营，4个队伍都把「自动加入防守」去掉 | 老六蹲在敌方城池，等驻守队伍送上门收割 |\n| 主战队伍手动选目标 | 去掉「自动攻击目标」，点进攻城池看驻守玩家，打得过再手动选 | 老六也会蹲在自家城池等进攻方 |\n| 打耐久的队伍 | 设为「自动攻打目标 + 只攻打守卫」 | 只负责磨城池耐久 |\n| 及时撤出驻守 | 城破瞬间本军团队伍会被自动加入驻守（改不了），要及时撤出；退出活动前去兵营把所有队伍召回大本营 | 老六等城破收割自动驻守的队伍，只能看敌方行军的红色指引线判断 |\n\n判断有没有老六：点城池，看进攻方有没有人蹲草。\n\n# 多个军团抢同一座城\n城里所有对战都是玩家优先：只要城里还有非本军团玩家，就打不到城池守军，人到了就会被当成攻击目标。\n无主的长安被多个军团同时进攻：除了顶级排行号，不建议参与；大号可以趁机刷分。\n已有归属的城池也一样：比如风舞九天占着长安，诛仙的六叔挂个号在长安，进攻长安的队伍会先选到六叔，打不到风舞九天的驻守玩家。\n\n# 队伍布局与行军\n| 项目 | 做法 |\n| 队伍分工 | 1–2个主战队伍打玩家，2–3个队伍打城池耐久；兵力优先给主战队伍，其他队伍阵亡了不用补 |\n| 行军范围 | 只能派到己方已占城池的相邻城池，隔一座派不了；行军中城池易主不影响 |\n| 行军时间 | 相邻城池固定2分钟，每多一座城+2分钟；看经过几座城，不看地图远近 |\n| 行军加速 | 每次50元宝，缩短剩余时间的一半；剩不到30秒不能加速；越早加速越划算 |\n| 士气 | 队伍兵力打光阵亡会掉士气，士气按百分比降低整体战力；打耐久的队伍剩1%血就去兵营召回，别等阵亡 |",
+};
+const FADONG_EVENT = {
+  mode: 'weekly', weekdays: [6, 0], time: '10:00–21:00', monthLast: '月赛',
+  name: '诸侯伐董', reward: '阵法箱碎片、唤阵旗、元宝',
+  note: '20:00开放攻打大本营，被攻破则军团积分清零。每月最后一个周日是月赛，奖励更高、竞争更激烈',
+};
+const SEED_VERSION = 9;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
   return {
     id: uid(), name: '掌上谈兵', openDate: addDays(today, -399), sampleDate: true,
-    activities: rows.map(([s, e, name, reward, note]) => ({ id: uid(), seed: true, mode: 'day', start: s, end: e, name, reward, note })),
+    activities: [...rows.map(([s, e, name, reward, note]) => ({ id: uid(), seed: true, mode: 'day', start: s, end: e, name, reward, note })), { id: uid(), seed: true, ...FADONG_EVENT }],
     guides: [{
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }, { id: uid(), ...FADONG_GUIDE, updated: today }],
     focus: DEFAULT_FOCUS,
   };
 }
@@ -513,6 +524,10 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
     if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
     if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
   }
+  if (v < 9) {
+    if (!g.guides.some(x => x.title === FADONG_GUIDE.title)) g.guides.push({ id: uid(), ...FADONG_GUIDE, updated: localToday() });
+    if (!g.activities.some(x => x.name === FADONG_EVENT.name)) g.activities.push({ id: uid(), seed: true, ...FADONG_EVENT });
+  }
   if (v < 8 && !g.guides.some(x => x.title === GEAR_GUIDE.title)) g.guides.push({ id: uid(), ...GEAR_GUIDE, updated: localToday() });
   if (v < 7 && !g.guides.some(x => x.title === TEAM_GUIDE.title)) g.guides.push({ id: uid(), ...TEAM_GUIDE, updated: localToday() });
   if (v < 6 && !g.guides.some(x => x.title === PANEL_GUIDE.title)) g.guides.push({ id: uid(), ...PANEL_GUIDE, updated: localToday() });
@@ -521,7 +536,20 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
 const game = () => state.games.find(g => g.id === state.currentGameId) || state.games[0];
 
 /* ---------- 活动计算 ---------- */
+const wdNum = d => new Date(toT(d)).getUTCDay();
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const weekText = a => '每周' + WEEK_ORDER.filter(n => (a.weekdays || []).includes(n)).map(n => WD[n]).join('、');
+const isLastWeekdayOfMonth = d => addDays(d, 7).slice(0, 7) !== d.slice(0, 7);
+function nextOcc(a, ref = localToday()) {
+  for (let i = 0; i < 7; i++) { const d = addDays(ref, i); if ((a.weekdays || []).includes(wdNum(d))) return d; }
+  return ref;
+}
+function occursOn(a, d) {
+  if (a.mode === 'weekly') return (a.weekdays || []).includes(wdNum(d));
+  const [s, e] = range(a); return s <= d && d <= e;
+}
 function range(a, g = game()) {
+  if (a.mode === 'weekly') { const d = nextOcc(a); return [d, d]; }
   if (a.mode === 'date') return [a.start, a.end || a.start];
   return [addDays(g.openDate, a.start - 1), addDays(g.openDate, (a.end || a.start) - 1)];
 }
@@ -558,6 +586,20 @@ function evCard(a, today = localToday()) {
   const st = statusOf(a, today);
   const total = diffDays(s, e) + 1;
   let pill = '', extra = '';
+  if (a.mode === 'weekly') {
+    const n = diffDays(today, s);
+    const special = a.monthLast && wdNum(s) === 0 && isLastWeekdayOfMonth(s) ? ` <span class="sp">${esc(a.monthLast)}</span>` : '';
+    pill = st === 'active' ? `<span class="pill active">今天 ${esc(a.time || '')}</span>` : `<span class="pill soon">${n === 1 ? '明天' : `${n}天后`}</span>`;
+    return `<article class="ev ${st}" style="--h:${hueOf(a.name)}">
+    <span class="stripe"></span>
+    <div class="name">${esc(a.name)}${special}</div>
+    <div>${pill}</div>
+    <div class="meta"><span>${weekText(a)} ${esc(a.time || '')}</span>${st === 'active' ? '' : `<span>下次 ${md(s)} ${weekday(s)}</span>`}
+      <button type="button" class="icon-btn" data-edit="${a.id}" style="margin-left:auto;padding:0 6px">编辑</button></div>
+    ${a.reward ? `<div class="reward">${rewardHtml(a.reward)}</div>` : ''}
+    ${a.note ? `<div class="note">${esc(a.note)}</div>` : ''}
+  </article>`;
+  }
   if (st === 'active') {
     const left = diffDays(today, e);
     pill = `<span class="pill active">${left === 0 ? '今天结束' : `进行中 · 剩${left + 1}天`}</span>`;
@@ -644,7 +686,7 @@ function renderCalendar() {
   for (let i = 0; i < 42; i++) {
     const d = addDays(gridStart, i);
     if (i === 35 && d.slice(0, 7) !== calMonth) break;
-    const on = acts.filter(x => x.r[0] <= d && d <= x.r[1]);
+    const on = acts.filter(x => occursOn(x.a, d));
     const dn = dayOf(d);
     const cls = ['cell', d.slice(0, 7) !== calMonth && 'out', d === t && 'today', d === calSel && 'sel'].filter(Boolean).join(' ');
     cells += `<button type="button" class="${cls}" data-day="${d}" aria-label="${mdCn(d)}，${on.length}个活动">
@@ -653,7 +695,7 @@ function renderCalendar() {
       ${on.length > 3 ? `<span class="sub" style="font-size:10px">+${on.length - 3}</span>` : ''}
     </button>`;
   }
-  const selActs = acts.filter(x => x.r[0] <= calSel && calSel <= x.r[1]).map(x => x.a);
+  const selActs = acts.filter(x => occursOn(x.a, calSel)).map(x => x.a);
   const sdn = dayOf(calSel);
   main.innerHTML = `
     ${sampleNotice()}
@@ -829,11 +871,16 @@ function editActivity(a, presetDate) {
     <div class="field"><label for="fName">活动名称</label><input id="fName" name="name" required value="${esc(a.name)}" placeholder="例如：第14次玲珑宝阁"></div>
     <div class="field"><label for="fReward">奖励内容</label><input id="fReward" name="reward" value="${esc(a.reward)}" placeholder="例如：SP名驹破虚夜影"></div>
     <div class="field"><span class="lbl">时间记法</span>
-      <div class="seg" role="group"><button type="button" data-mode="day" aria-pressed="${a.mode !== 'date'}">按开服天数</button><button type="button" data-mode="date" aria-pressed="${a.mode === 'date'}">按具体日期</button></div>
-      <input type="hidden" name="mode" id="fMode" value="${a.mode === 'date' ? 'date' : 'day'}"></div>
-    <div class="grid2" id="byDay" ${a.mode === 'date' ? 'hidden' : ''}>
-      <div class="field"><label for="fS">开始（第几天）</label><input id="fS" name="sDay" type="number" min="1" inputmode="numeric" value="${a.mode === 'date' ? dayOf(rs) : a.start}"></div>
-      <div class="field"><label for="fE">结束（第几天）</label><input id="fE" name="eDay" type="number" min="1" inputmode="numeric" value="${a.mode === 'date' ? dayOf(re) : a.end}"></div>
+      <div class="seg" role="group"><button type="button" data-mode="day" aria-pressed="${a.mode !== 'date' && a.mode !== 'weekly'}">按开服天数</button><button type="button" data-mode="date" aria-pressed="${a.mode === 'date'}">按具体日期</button><button type="button" data-mode="weekly" aria-pressed="${a.mode === 'weekly'}">每周固定</button></div>
+      <input type="hidden" name="mode" id="fMode" value="${a.mode === 'date' || a.mode === 'weekly' ? a.mode : 'day'}"></div>
+    <div class="grid2" id="byDay" ${a.mode === 'date' || a.mode === 'weekly' ? 'hidden' : ''}>
+      <div class="field"><label for="fS">开始（第几天）</label><input id="fS" name="sDay" type="number" min="1" inputmode="numeric" value="${a.mode === 'day' ? a.start : dayOf(rs)}"></div>
+      <div class="field"><label for="fE">结束（第几天）</label><input id="fE" name="eDay" type="number" min="1" inputmode="numeric" value="${a.mode === 'day' ? a.end : dayOf(re)}"></div>
+    </div>
+    <div class="field" id="byWeek" ${a.mode === 'weekly' ? '' : 'hidden'}>
+      <span class="lbl">每周哪几天</span>
+      <div class="btn-row">${WEEK_ORDER.map(n => `<label class="wd-chk"><input type="checkbox" name="wd" value="${n}"${(a.weekdays || []).includes(n) ? ' checked' : ''}> 周${WD[n]}</label>`).join('')}</div>
+      <label for="fTime" class="lbl">时间段（可不填）</label><input id="fTime" name="time" value="${esc(a.time || '')}" placeholder="例如 10:00–21:00">
     </div>
     <div class="grid2" id="byDate" ${a.mode === 'date' ? '' : 'hidden'}>
       <div class="field"><label for="fSD">开始日期</label><input id="fSD" name="sDate" type="date" value="${rs}"></div>
@@ -849,7 +896,12 @@ function editActivity(a, presetDate) {
     if (action === 'delete') { g.activities = g.activities.filter(x => x.id !== a.id); save(); render(); toast('已删除'); return; }
     const mode = fd.get('mode');
     const item = { id: isNew || action === 'copy' ? uid() : a.id, mode, name: String(fd.get('name')).trim(), reward: String(fd.get('reward')).trim(), note: String(fd.get('note')).trim() };
-    if (mode === 'date') {
+    if (mode === 'weekly') {
+      item.weekdays = fd.getAll('wd').map(Number);
+      item.time = String(fd.get('time') || '').trim();
+      if (a.monthLast) item.monthLast = a.monthLast;
+      if (!item.weekdays.length) { toast('请至少选一天'); return false; }
+    } else if (mode === 'date') {
       item.start = fd.get('sDate'); item.end = fd.get('eDate') || item.start;
       if (!isDate(item.start)) { toast('请填写开始日期'); return false; }
       if (item.end < item.start) [item.start, item.end] = [item.end, item.start];
@@ -866,6 +918,7 @@ function editActivity(a, presetDate) {
   const preview = () => {
     const mode = document.getElementById('fMode').value;
     let s, e;
+    if (mode === 'weekly') { document.getElementById('fPreview').textContent = ''; return; }
     if (mode === 'date') { s = document.getElementById('fSD').value; e = document.getElementById('fED').value || s; }
     else { const sd = +document.getElementById('fS').value, ed = +document.getElementById('fE').value || sd; if (sd > 0) { s = addDays(g.openDate, sd - 1); e = addDays(g.openDate, ed - 1); } }
     document.getElementById('fPreview').textContent = isDate(s) && isDate(e)
@@ -876,12 +929,14 @@ function editActivity(a, presetDate) {
     const fm = document.getElementById('fMode');
     if (m === fm.value) return;
     // 切换时互相换算，保持同一段时间
-    if (m === 'date') { const sd = +document.getElementById('fS').value, ed = +document.getElementById('fE').value || sd; if (sd > 0) { document.getElementById('fSD').value = addDays(g.openDate, sd - 1); document.getElementById('fED').value = addDays(g.openDate, ed - 1); } }
+    if (m === 'weekly' || fm.value === 'weekly') {}
+    else if (m === 'date') { const sd = +document.getElementById('fS').value, ed = +document.getElementById('fE').value || sd; if (sd > 0) { document.getElementById('fSD').value = addDays(g.openDate, sd - 1); document.getElementById('fED').value = addDays(g.openDate, ed - 1); } }
     else { const s = document.getElementById('fSD').value, e = document.getElementById('fED').value || s; if (isDate(s)) { document.getElementById('fS').value = dayOf(s); document.getElementById('fE').value = dayOf(e); } }
     fm.value = m;
     dlgForm.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x.dataset.mode === m));
-    document.getElementById('byDay').hidden = m === 'date';
+    document.getElementById('byDay').hidden = m !== 'day';
     document.getElementById('byDate').hidden = m !== 'date';
+    document.getElementById('byWeek').hidden = m !== 'weekly';
     preview();
   }));
   dlgForm.querySelectorAll('#fS,#fE,#fSD,#fED').forEach(i => i.addEventListener('input', preview));
