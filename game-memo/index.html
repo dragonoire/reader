@@ -482,7 +482,11 @@ const ATTR_GUIDE = {
   title: '属性说明', tags: '属性, 面板',
   content: "# 输出类\n| 属性 | 作用 |\n| 伤害率 | 造成任意伤害时的额外加成倍率。⚠ 固定类伤害无法享受伤害率的加成（如灼烧类伤害、生命值百分比伤害） |\n| 伤害强度 | 对造成伤害的最终加成。⚠ 固定类伤害无法享受加成 |\n| 暴击率 | 攻击时暴击的几率。⚠ 固定类伤害、治疗类技能无法暴击；目前七星逆命装配效果可以让治疗类技能和普攻享受暴击相关加成 |\n| 暴击强度 | 暴击时的额外倍率伤害加成。⚠ 固定类伤害无法享受伤害率的加成（如灼烧类伤害、生命值百分比伤害） |\n| 破击率 | 减少攻击时被格挡的几率 |\n| 破击强度 | 减少格挡时被减少的伤害 |\n| 灼烧强度 | 对灼烧状态的伤害加成 |\n| 控制率 | 释放带控制效果的技能时，增加控制概率 |\n| 吸血率 | 根据本次伤害按比例回复攻击者生命值。⚠ 如果先被反伤把生命值降为0，则不生效 |\n| 反弹率 | 根据本次受到的伤害按比例对攻击者造成伤害 |\n\n# 防御类\n| 属性 | 作用 |\n| 免伤率 | 按一定比例减少受到的所有伤害。⚠ 无法减少固定伤害 |\n| 伤害抗性 | 受到伤害时，按一定比例减免最终受到的伤害 |\n| 抗暴率 | 被攻击时抵抗暴击的几率 |\n| 暴击抗性 | 被暴击时减少被暴击的伤害 |\n| 格挡率 | 受到伤害时，减免一定倍率伤害的概率。⚠ 固定类伤害无法格挡 |\n| 格挡减伤 | 受到伤害时，减免一定倍率受到的伤害。⚠ 固定类伤害无法格挡 |\n| 灼烧抗性 | 受到灼烧伤害时，减少灼烧伤害 |\n| 免控率 | 受到控制类效果时，降低被控制的概率 |\n\n# 治疗类\n| 属性 | 作用 |\n| 治疗率 | 提高治疗者的治疗效果 |\n| 受疗率 | 提高受疗者受到的治疗效果 |\n\n# 阵营类\n| 属性 | 作用 |\n| 魏国灭性 | 我方对魏国阵营武将的额外伤害加成倍率 |\n| 蜀国灭性 | 我方对蜀国阵营武将的额外伤害加成倍率 |\n| 吴国灭性 | 我方对吴国阵营武将的额外伤害加成倍率 |\n| 群雄灭性 | 我方对群雄阵营武将的额外伤害加成倍率 |\n| 魏国抗性 | 受到魏国阵营武将攻击时减免一定比例的伤害 |\n| 蜀国抗性 | 受到蜀国阵营武将攻击时减免一定比例的伤害 |\n| 吴国抗性 | 受到吴国阵营武将攻击时减免一定比例的伤害 |\n| 群雄抗性 | 受到群雄阵营武将攻击时减免一定比例的伤害 |",
 };
-const SEED_VERSION = 10;
+const SOUL_GUIDE = {
+  title: '武魂消耗（SP本体）', tags: '武魂, SP, 养成',
+  content: "# 各阶段消耗（SP本体）\n| 魂武等级 | 本阶消耗 | 累计 |\n| 激活魂0 | ×1 | 本体×1 |\n| 魂0→魂1 | ×1 | 本体×2 |\n| 魂1→魂2 | ×1 | 本体×3 |\n| 魂2→魂3 | ×2 | 本体×5 |\n| 魂3→魂4 | ×1 | 本体×6 |\n| 魂4→魂5 | ×3 | 本体×9 |\n| 魂5→魂6 | ×1 | 本体×10 |\n| 魂6→魂7 | ×3 | 本体×13 |\n| 魂7→魂8 | ×1 | 本体×14 |\n| 魂8→魂9 | ×3 | 本体×17 |\n| 魂9→魂10 | ×3 | 本体×20 |\n| 魂10→魂11 | ×3 | 本体×23 |\n| 魂11→魂12 | ×3 | 本体×26 |\n| 魂12→魂13 | ×3 | 本体×29 |\n| 魂13→魂14 | ×3 | 本体×32 |\n| 魂14→魂15 | ×3 | 本体×35 |\n\n# 关键节点累计\n| 目标 | 累计需要 |\n| 武魂1阶 | 本体×2 |\n| 武魂3阶 | 本体×5 |\n| 武魂5阶 | 本体×9 |\n| 武魂7阶 | 本体×13 |\n| 武魂9阶 | 本体×17 |\n| 武魂15阶 | 本体×35 |",
+};
+const SEED_VERSION = 11;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
@@ -493,7 +497,7 @@ function sampleGame() {
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }, { id: uid(), ...FADONG_GUIDE, updated: today }, { id: uid(), ...ATTR_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }, { id: uid(), ...FADONG_GUIDE, updated: today }, { id: uid(), ...ATTR_GUIDE, updated: today }, { id: uid(), ...SOUL_GUIDE, updated: today }],
     focus: DEFAULT_FOCUS,
   };
 }
@@ -528,6 +532,7 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
     if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
     if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
   }
+  if (v < 11 && !g.guides.some(x => x.title === SOUL_GUIDE.title)) g.guides.push({ id: uid(), ...SOUL_GUIDE, updated: localToday() });
   if (v < 10 && !g.guides.some(x => x.title === ATTR_GUIDE.title)) g.guides.push({ id: uid(), ...ATTR_GUIDE, updated: localToday() });
   if (v < 9) {
     if (!g.guides.some(x => x.title === FADONG_GUIDE.title)) g.guides.push({ id: uid(), ...FADONG_GUIDE, updated: localToday() });
