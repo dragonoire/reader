@@ -196,6 +196,12 @@ h2 { font-family: var(--f-display); font-size: 18px; margin: 0; text-wrap: balan
 .focus-next { margin-top: 4px; font-size: 14px; color: var(--cinnabar); }
 .field .wd-chk input { width: auto; margin: 0; }
 .wd-chk { white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 14px; }
+.sort-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; }
+.sort-row .t { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.sort-row .btn-row { flex: none; gap: 4px; flex-wrap: nowrap; }
+.sort-row .btn:disabled { opacity: .35; cursor: default; }
+.handle { cursor: grab; touch-action: none; font-size: 20px; color: var(--muted); padding: 4px 6px; user-select: none; }
+.sort-row.dragging { box-shadow: var(--shadow); border-color: var(--jade); opacity: .9; }
 .guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
 
 /* 表单 / 弹窗 */
@@ -639,6 +645,7 @@ let evFilter = 'all';
 let calMonth = localToday().slice(0, 7);
 let calSel = localToday();
 let guideQuery = '';
+let guideSortMode = false;
 
 function header() {
   const g = game();
@@ -771,14 +778,61 @@ function guideBody(guide) {
   return html || '<div class="hint">（空）</div>';
 }
 
+function renderGuideSort() {
+  const list = game().guides;
+  main.innerHTML = `
+    <section class="section-head">
+      <h2>调整攻略顺序</h2>
+      <button type="button" class="btn sm primary" data-act="sortDone">完成</button>
+    </section>
+    <div class="hint">按住左边的 ⠿ 上下拖动，或者用右边的按钮调整。顺序会自动保存。</div>
+    <section class="list" id="sortList">${list.map((x, i) => `
+      <div class="sort-row" data-gid="${x.id}">
+        <span class="handle" aria-hidden="true">⠿</span>
+        <span class="t">${esc(x.title)}</span>
+        <span class="btn-row">
+          <button type="button" class="btn sm" data-move="top" data-gid="${x.id}" ${i === 0 ? 'disabled' : ''} aria-label="置顶">置顶</button>
+          <button type="button" class="btn sm" data-move="-1" data-gid="${x.id}" ${i === 0 ? 'disabled' : ''} aria-label="上移">↑</button>
+          <button type="button" class="btn sm" data-move="1" data-gid="${x.id}" ${i === list.length - 1 ? 'disabled' : ''} aria-label="下移">↓</button>
+        </span>
+      </div>`).join('')}
+    </section>`;
+  const box = document.getElementById('sortList');
+  let drag = null;
+  box.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.handle'); if (!h) return;
+    e.preventDefault();
+    drag = h.closest('.sort-row'); drag.classList.add('dragging');
+    h.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const rows = [...box.querySelectorAll('.sort-row:not(.dragging)')];
+    const after = rows.find(r => { const b = r.getBoundingClientRect(); return e.clientY < b.top + b.height / 2; });
+    if (after) { if (drag.nextElementSibling !== after) box.insertBefore(drag, after); }
+    else if (box.lastElementChild !== drag) box.appendChild(drag);
+  });
+  const end = () => {
+    if (!drag) return;
+    drag.classList.remove('dragging'); drag = null;
+    const ids = [...box.querySelectorAll('.sort-row')].map(r => r.dataset.gid);
+    const g = game(); const byId = new Map(g.guides.map(x => [x.id, x]));
+    g.guides = ids.map(id => byId.get(id)).filter(Boolean);
+    save(); renderGuideSort();
+  };
+  box.addEventListener('pointerup', end);
+  box.addEventListener('pointercancel', end);
+}
+
 function renderGuides() {
+  if (guideSortMode) return renderGuideSort();
   const q = guideQuery.trim().toLowerCase();
-  const list = [...game().guides].sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
+  const list = [...game().guides]
     .filter(x => !q || (x.title + ' ' + x.tags + ' ' + x.content).toLowerCase().includes(q));
   main.innerHTML = `
     <section class="section-head">
       <h2>攻略笔记</h2>
-      <button type="button" class="btn sm primary" data-act="addGuide">＋ 新建攻略</button>
+      <span class="btn-row">${game().guides.length > 1 ? '<button type="button" class="btn sm" data-act="sortGuides">排序</button>' : ''}<button type="button" class="btn sm primary" data-act="addGuide">＋ 新建攻略</button></span>
     </section>
     <input class="search" id="guideSearch" type="search" placeholder="搜索标题、标签或内容" value="${esc(guideQuery)}">
     <section class="list">${list.length ? list.map((x, i) => `
@@ -1007,7 +1061,7 @@ function editGuide(x) {
     const item = { id: x.id || uid(), title: String(fd.get('title')).trim(), tags: String(fd.get('tags')).trim(), content: String(fd.get('content')), updated: localToday() };
     if (!item.title) { toast('请填写标题'); return false; }
     const i = g.guides.findIndex(y => y.id === item.id);
-    if (i >= 0) g.guides[i] = item; else g.guides.push(item);
+    if (i >= 0) g.guides[i] = item; else g.guides.unshift(item);
     save(); render(); toast('已保存');
   });
 }
@@ -1090,6 +1144,14 @@ document.addEventListener('click', e => {
   else if (d.act === 'addEvOn') editActivity(null, d.on);
   else if (d.act === 'bulk') bulkDialog();
   else if (d.act === 'addGuide') editGuide(null);
+  else if (d.act === 'sortGuides') { guideSortMode = true; render(); }
+  else if (d.act === 'sortDone') { guideSortMode = false; render(); toast('顺序已保存'); }
+  else if (d.move) {
+    const list = g.guides; const i = list.findIndex(x => x.id === d.gid); if (i < 0) return;
+    const [item] = list.splice(i, 1);
+    const j = d.move === 'top' ? 0 : Math.max(0, Math.min(list.length, i + Number(d.move)));
+    list.splice(j, 0, item); save(); render();
+  }
   else if (d.act === 'openDate') openDateDialog();
   else if (d.act === 'newGame') newGameDialog();
   else if (d.act === 'saveGame') {
@@ -1147,7 +1209,7 @@ document.getElementById('gameSel').addEventListener('change', e => {
 document.getElementById('seal').addEventListener('click', openDateDialog);
 
 const VIEWS = ['today', 'calendar', 'events', 'guides', 'data'];
-function route() { const h = location.hash.slice(1); view = VIEWS.includes(h) ? h : 'today'; render(); window.scrollTo(0, 0); }
+function route() { guideSortMode = false; const h = location.hash.slice(1); view = VIEWS.includes(h) ? h : 'today'; render(); window.scrollTo(0, 0); }
 window.addEventListener('hashchange', route);
 // 跨过零点或切回前台时刷新“今天”
 let lastDay = localToday();
