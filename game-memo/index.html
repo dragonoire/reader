@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!--PWA-END-->
 <title>游戏活动备忘录</title>
+<meta name="claude:search" content="手机上用的游戏活动备忘录，按开服天数记录活动时间并自动换算成日期。可以看今天有哪些活动、按月日历查看、保存攻略笔记和对照表格。绿白配色，顶部红色印章显示开服第几天，类似日程表和攻略笔记本。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -492,7 +493,11 @@ const SOUL_GUIDE = {
   title: '武魂消耗（SP本体）', tags: '武魂, SP, 养成',
   content: "# 各阶段消耗（SP本体）\n| 魂武等级 | 本阶消耗 | 累计 |\n| 激活魂0 | ×1 | 本体×1 |\n| 魂0→魂1 | ×1 | 本体×2 |\n| 魂1→魂2 | ×1 | 本体×3 |\n| 魂2→魂3 | ×2 | 本体×5 |\n| 魂3→魂4 | ×1 | 本体×6 |\n| 魂4→魂5 | ×3 | 本体×9 |\n| 魂5→魂6 | ×1 | 本体×10 |\n| 魂6→魂7 | ×3 | 本体×13 |\n| 魂7→魂8 | ×1 | 本体×14 |\n| 魂8→魂9 | ×3 | 本体×17 |\n| 魂9→魂10 | ×3 | 本体×20 |\n| 魂10→魂11 | ×3 | 本体×23 |\n| 魂11→魂12 | ×3 | 本体×26 |\n| 魂12→魂13 | ×3 | 本体×29 |\n| 魂13→魂14 | ×3 | 本体×32 |\n| 魂14→魂15 | ×3 | 本体×35 |\n\n# 关键节点累计\n| 目标 | 累计需要 |\n| 武魂1阶 | 本体×2 |\n| 武魂3阶 | 本体×5 |\n| 武魂5阶 | 本体×9 |\n| 武魂7阶 | 本体×13 |\n| 武魂9阶 | 本体×17 |\n| 武魂15阶 | 本体×35 |",
 };
-const SEED_VERSION = 11;
+const STONE_GUIDE = {
+  title: 'SP链接与共鸣石头', tags: '共鸣, 宝石, SP',
+  content: "链接推荐只考虑宝石属性，需根据自身阵容酌情调整。\n\n# 武将共鸣属性\n| 武将 | 阵营 | 共鸣属性 |\n| 曹操 | 魏国 | 控制 |\n| 张辽 | 魏国 | 暴击 |\n| 司马懿 | 魏国 | 控制 |\n| 典韦 | 魏国 | 抗暴 |\n| 甄姬 | 魏国 | 治疗 |\n| 郭嘉 | 魏国 | 免控 |\n| 刘备 | 蜀国 | 格挡 |\n| 关羽 | 蜀国 | 暴击 |\n| 诸葛亮 | 蜀国 | 治疗 |\n| 张飞 | 蜀国 | 格挡 |\n| 黄月英 | 蜀国 | 格挡 |\n| 赵云 | 蜀国 | 破击 |\n| 孙权 | 吴国 | 灼烧 |\n| 周瑜 | 吴国 | 灼烧 |\n| 孙策 | 吴国 | 抗暴 |\n| 孙坚 | 吴国 | 抗暴 |\n| 陆逊 | 吴国 | 灼烧 |\n| 孙尚香 | 吴国 | 暴击 |\n| 吕布 | 群雄 | 破击 |\n| 袁绍 | 群雄 | 格挡 |\n| 貂蝉 | 群雄 | 免控 |\n| 张角 | 群雄 | 控制 |\n| 华佗 | 群雄 | 治疗 |\n| 贾诩 | 群雄 | 免控 |\n\n# SP武将链接推荐\n箭头前是首选，箭头后是次选。\n\n| SP武将 | 宝石 | 链接 |\n| 典韦 | 控制 → 免控 | 张角 → 郭嘉/贾诩 |\n| 小乔 | 格挡 → 免控 | 袁绍 |\n| 龙胆 | 免控 → 暴击 | 关羽 → 张辽 |\n| 华佗 | 免控 → 治疗 | 貂蝉 |\n| 郭嘉 | 控制 | 曹操 → 司马懿 |\n| 陆逊 | 格挡 → 灼烧 | 刘备 → 陆逊 |\n| 张飞 | 格挡 → 免控 | 刘备/张飞 → 郭嘉/贾诩 |\n| 贾诩 | 免控 | 貂蝉 → 郭嘉/贾诩 |\n| 张辽 | 免控 → 暴击 | 张辽 |\n| 孙策 | 免控 → 格挡 | 郭嘉/贾诩 → 张飞 |\n| 关羽 | 暴击 → 免控 | 关羽/张辽 |\n| 貂蝉 | 控制 → 免控 | 曹操 → 貂蝉/郭嘉 |\n| 司马懿 | 控制 → 免控 | 曹操 → 司马懿 |\n\n# 共鸣石头属性品级\n| 品级 | 属性 |\n| T0 好用 | 控制、免控、暴击 |\n| T1 可用 | 治疗、格挡、破击、灼烧强度 |\n| T2 垃圾 | 抗暴、灼烧抗性 |\n\n# 核心使用建议\n| 条 | 建议 |\n| 1 | 合到高级石头必然出现T2垃圾石头 |\n| 2 | 建议SP郭嘉镶控制，龙胆/张辽镶免控，吕布镶暴击 |\n| 3 | 剩余治疗石头达标给华佗，格挡石头达标给张飞/小乔 |\n| 4 | 破击给赵云，灼烧强度给周瑜 |\n| 5 | 用不上的垃圾、参差不齐的T1石头，可给垃圾武将维持石头等级 |\n| 6 | 非共鸣武将推荐配置：3个T0、2个T1、1个垃圾套装 |\n| 7 | 同一队伍内其余SP共鸣武将，全部按照共鸣石头规则进行链接 |",
+};
+const SEED_VERSION = 12;
 function sampleGame() {
   const today = localToday();
   const rows = TIMELINE;
@@ -503,7 +508,7 @@ function sampleGame() {
       id: uid(), title: '官学合作-青杉攻略', tags: '官学, 属性',
       content: '伤害率 合作 免伤率\n暴击率 合作 抗暴率\n破击率 合作 格挡率\n# 三国青杉 - QS3165\n暴击强度 合作 暴击抗性\n破击强度 合作 格挡减伤',
       updated: today,
-    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }, { id: uid(), ...FADONG_GUIDE, updated: today }, { id: uid(), ...ATTR_GUIDE, updated: today }, { id: uid(), ...SOUL_GUIDE, updated: today }],
+    }, { id: uid(), ...LINEUP_GUIDE, updated: today }, { id: uid(), ...F2P_GUIDE, updated: today }, { id: uid(), ...PANEL_GUIDE, updated: today }, { id: uid(), ...TEAM_GUIDE, updated: today }, { id: uid(), ...GEAR_GUIDE, updated: today }, { id: uid(), ...FADONG_GUIDE, updated: today }, { id: uid(), ...ATTR_GUIDE, updated: today }, { id: uid(), ...SOUL_GUIDE, updated: today }, { id: uid(), ...STONE_GUIDE, updated: today }],
     focus: DEFAULT_FOCUS,
   };
 }
@@ -538,6 +543,7 @@ if ((state.seedVersion || 1) < SEED_VERSION) {
     if (!g.guides.some(x => x.title === F2P_GUIDE.title)) g.guides.push({ id: uid(), ...F2P_GUIDE, updated: localToday() });
     if (g.focus === undefined) g.focus = DEFAULT_FOCUS;
   }
+  if (v < 12 && !g.guides.some(x => x.title === STONE_GUIDE.title)) g.guides.unshift({ id: uid(), ...STONE_GUIDE, updated: localToday() });
   if (v < 11 && !g.guides.some(x => x.title === SOUL_GUIDE.title)) g.guides.push({ id: uid(), ...SOUL_GUIDE, updated: localToday() });
   if (v < 10 && !g.guides.some(x => x.title === ATTR_GUIDE.title)) g.guides.push({ id: uid(), ...ATTR_GUIDE, updated: localToday() });
   if (v < 9) {
